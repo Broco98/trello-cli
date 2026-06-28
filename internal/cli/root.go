@@ -34,5 +34,6 @@ func NewRootCmd(version string) *cobra.Command {
 	root.AddCommand(newBoardCmd())
 	root.AddCommand(newListCmd())
 	root.AddCommand(newCardCmd())
+	root.AddCommand(newAuthCmd())
 	return root
 }
