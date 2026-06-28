@@ -1,0 +1,14 @@
+# OMC operational state (committable exception: .omc/skills/**)
+.omc/
+!.omc/skills/
+
+# Go build artifacts
+/trello
+/dist/
+*.test
+*.out
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
