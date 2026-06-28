@@ -39,7 +39,10 @@ func renderCard(w io.Writer, card trello.Card, o OutputOpts) error {
 
 func newCardCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "card", Short: "Work with cards"}
-	cmd.AddCommand(cardListCmd(), cardViewCmd(), cardCreateCmd(), cardEditCmd(), cardMoveCmd())
+	cmd.AddCommand(
+		cardListCmd(), cardViewCmd(), cardCreateCmd(), cardEditCmd(), cardMoveCmd(),
+		cardCommentCmd(), cardLabelCmd(), cardCloseCmd(),
+	)
 	return cmd
 }
 
@@ -329,5 +332,126 @@ func cardMoveCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&boardRef, "board", "", "board to search when card given by name")
 	c.Flags().StringVar(&listRef, "list", "", "destination list id or name (required)")
+	return c
+}
+
+func labelXOR(add, remove string) error {
+	if (add == "") == (remove == "") {
+		return output.NewError(output.ExitUsage, "exactly one of --add or --remove is required")
+	}
+	return nil
+}
+
+func cardCommentCmd() *cobra.Command {
+	var boardRef, message string
+	c := &cobra.Command{
+		Use:   "comment <card>",
+		Short: "Add a comment to a card",
+		Args:  exactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cc, err := newContext()
+			if err != nil {
+				return err
+			}
+			if message == "" {
+				return output.NewError(output.ExitUsage, "--message is required")
+			}
+			ctx := context.Background()
+			cardID, err := cc.resolveCardID(ctx, boardRef, args[0])
+			if err != nil {
+				return err
+			}
+			com, err := cc.Client.AddComment(ctx, cardID, message)
+			if err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "added comment %s\n", com.ID)
+			return nil
+		},
+	}
+	c.Flags().StringVar(&boardRef, "board", "", "board to search when card given by name")
+	c.Flags().StringVar(&message, "message", "", "comment text (required)")
+	return c
+}
+
+func cardLabelCmd() *cobra.Command {
+	var boardRef, add, remove string
+	c := &cobra.Command{
+		Use:   "label <card>",
+		Short: "Add or remove a label on a card",
+		Args:  exactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cc, err := newContext()
+			if err != nil {
+				return err
+			}
+			if err := labelXOR(add, remove); err != nil {
+				return err
+			}
+			ctx := context.Background()
+			cardID, err := cc.resolveCardID(ctx, boardRef, args[0])
+			if err != nil {
+				return err
+			}
+			bid, err := cc.boardID(ctx, boardRef)
+			if err != nil {
+				return err
+			}
+			labels, err := cc.Client.GetBoardLabels(ctx, bid)
+			if err != nil {
+				return err
+			}
+			ref := add
+			if remove != "" {
+				ref = remove
+			}
+			ids, err := resolveLabelIDs(labels, []string{ref})
+			if err != nil {
+				return err
+			}
+			if add != "" {
+				if err := cc.Client.AddLabel(ctx, cardID, ids[0]); err != nil {
+					return err
+				}
+				fmt.Fprintf(cmd.ErrOrStderr(), "added label to %s\n", cardID)
+			} else {
+				if err := cc.Client.RemoveLabel(ctx, cardID, ids[0]); err != nil {
+					return err
+				}
+				fmt.Fprintf(cmd.ErrOrStderr(), "removed label from %s\n", cardID)
+			}
+			return nil
+		},
+	}
+	c.Flags().StringVar(&boardRef, "board", "", "board to search when card given by name")
+	c.Flags().StringVar(&add, "add", "", "label name or id to add")
+	c.Flags().StringVar(&remove, "remove", "", "label name or id to remove")
+	return c
+}
+
+func cardCloseCmd() *cobra.Command {
+	var boardRef string
+	c := &cobra.Command{
+		Use:   "close <card>",
+		Short: "Archive (close) a card",
+		Args:  exactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cc, err := newContext()
+			if err != nil {
+				return err
+			}
+			ctx := context.Background()
+			cardID, err := cc.resolveCardID(ctx, boardRef, args[0])
+			if err != nil {
+				return err
+			}
+			if err := cc.Client.ArchiveCard(ctx, cardID); err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "archived card %s\n", cardID)
+			return nil
+		},
+	}
+	c.Flags().StringVar(&boardRef, "board", "", "board to search when card given by name")
 	return c
 }
