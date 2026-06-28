@@ -31,5 +31,6 @@ func NewRootCmd(version string) *cobra.Command {
 	pf.StringVar(&flagFields, "fields", "", "comma-separated fields to include with --json")
 	pf.StringVar(&flagJq, "jq", "", "filter JSON output with a jq expression")
 	pf.BoolVar(&flagNoColor, "no-color", false, "disable color output")
+	root.AddCommand(newBoardCmd())
 	return root
 }
