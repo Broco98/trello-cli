@@ -4,6 +4,7 @@
 
 # Go build artifacts
 /trello
+/tl
 /dist/
 *.test
 *.out
