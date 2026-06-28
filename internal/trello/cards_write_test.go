@@ -50,8 +50,7 @@ func TestUpdateCardSendsOnlySetFields(t *testing.T) {
 	defer srv.Close()
 
 	c := New("K", "T").WithBaseURL(srv.URL)
-	l2 := "l2"
-	if _, err := c.UpdateCard(context.Background(), "c1", CardUpdate{IDList: &l2}); err != nil {
+	if _, err := c.UpdateCard(context.Background(), "c1", CardUpdate{IDList: new("l2")}); err != nil {
 		t.Fatal(err)
 	}
 }
