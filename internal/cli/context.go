@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"io"
 	"os"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"github.com/Broco98/trello-cli/internal/auth"
 	"github.com/Broco98/trello-cli/internal/config"
 	"github.com/Broco98/trello-cli/internal/output"
+	"github.com/Broco98/trello-cli/internal/resolve"
 	"github.com/Broco98/trello-cli/internal/trello"
 	"github.com/spf13/cobra"
 )
@@ -72,6 +74,27 @@ func parseFields(s string) []string {
 		}
 	}
 	return out
+}
+
+func (cc *CmdContext) boardID(ctx context.Context, ref string) (string, error) {
+	if ref == "" {
+		ref = cc.Config.DefaultBoard
+	}
+	if ref == "" {
+		return "", output.NewError(output.ExitUsage, "no board specified: pass --board or run `trello board set-default <board>`")
+	}
+	if resolve.LooksLikeID(ref) {
+		return ref, nil
+	}
+	boards, err := cc.Client.GetBoards(ctx)
+	if err != nil {
+		return "", err
+	}
+	b, err := resolve.MatchBoard(boards, ref)
+	if err != nil {
+		return "", err
+	}
+	return b.ID, nil
 }
 
 // exactArgs wraps cobra.ExactArgs so arg-count errors exit with code 2.
