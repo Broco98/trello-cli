@@ -32,15 +32,6 @@ go install github.com/Broco98/trello-cli/cmd/trello@latest
 This installs a `trello` binary into your `$GOBIN` (or `$GOPATH/bin`). Make sure
 that directory is on your `PATH`. Requires Go 1.22+.
 
-To also get the short `tl` command (identical to `trello` — same commands, same
-flags, same behavior), install the second entrypoint:
-
-```bash
-go install github.com/Broco98/trello-cli/cmd/tl@latest
-```
-
-Anywhere this README writes `trello`, you can type `tl` instead.
-
 Or build from a checkout:
 
 ```bash
@@ -48,6 +39,31 @@ git clone https://github.com/Broco98/trello-cli.git
 cd trello-cli
 go build -o trello ./cmd/trello
 ```
+
+### Homebrew (macOS / Linux)
+
+```bash
+brew install Broco98/tap/trello-cli
+```
+
+This installs `trello` and a short `tl` alias (symlink). Anywhere this README
+writes `trello`, you can type `tl` instead.
+
+### Scoop (Windows)
+
+```powershell
+scoop bucket add trello-cli https://github.com/Broco98/scoop-bucket
+scoop install trello-cli
+```
+
+This installs `trello.exe` and a `tl` shortcut.
+
+### Pre-built binaries
+
+Download the archive for your OS/arch from the
+[Releases page](https://github.com/Broco98/trello-cli/releases) and put the
+`trello` binary on your `PATH`. On macOS/Linux you can add your own alias:
+`ln -s "$(command -v trello)" /usr/local/bin/tl`.
 
 ## Quick start
 
