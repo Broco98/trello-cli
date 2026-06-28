@@ -59,6 +59,9 @@ func newContext() (*CmdContext, error) {
 // emitJSON is the single JSON output path (projection + pretty).
 // Task 19 extends this with --jq.
 func (o OutputOpts) emitJSON(w io.Writer, v any) error {
+	if o.Jq != "" {
+		return output.RunJQ(w, output.Project(v, o.Fields), o.Jq, o.Pretty)
+	}
 	return output.PrintJSON(w, v, o.Fields, o.Pretty)
 }
 

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"text/tabwriter"
+
+	"github.com/itchyny/gojq"
 )
 
 // Project returns v with each object reduced to fields (no-op when fields empty).
@@ -66,6 +68,42 @@ func PrintTable(w io.Writer, headers []string, rows [][]string) error {
 		fmt.Fprintln(tw, join(r))
 	}
 	return tw.Flush()
+}
+
+// RunJQ filters v through a jq expression and writes each result as JSON.
+func RunJQ(w io.Writer, v any, expr string, pretty bool) error {
+	query, err := gojq.Parse(expr)
+	if err != nil {
+		return NewError(ExitUsage, "invalid jq expression: %v", err)
+	}
+	// Normalize v to generic JSON types for gojq.
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	var input any
+	if err := json.Unmarshal(raw, &input); err != nil {
+		return err
+	}
+	enc := json.NewEncoder(w)
+	if pretty {
+		enc.SetIndent("", "  ")
+	}
+	enc.SetEscapeHTML(false)
+	iter := query.Run(input)
+	for {
+		val, ok := iter.Next()
+		if !ok {
+			break
+		}
+		if err, ok := val.(error); ok {
+			return NewError(ExitError, "jq: %v", err)
+		}
+		if err := enc.Encode(val); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func join(cols []string) string {
