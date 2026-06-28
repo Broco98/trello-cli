@@ -1,10 +1,10 @@
 package main
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/Broco98/trello-cli/internal/cli"
+	"github.com/Broco98/trello-cli/internal/output"
 )
 
 var version = "dev"
@@ -12,7 +12,6 @@ var version = "dev"
 func main() {
 	root := cli.NewRootCmd(version)
 	if err := root.Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(1)
+		os.Exit(output.HandleError(os.Stderr, err, cli.JSONMode()))
 	}
 }
