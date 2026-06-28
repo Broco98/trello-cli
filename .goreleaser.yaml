@@ -49,7 +49,9 @@ changelog:
       - "^test:"
       - "^chore:"
 
-# macOS / Linux: Homebrew Cask. `tl` 별칭은 post-install hook으로 symlink 생성.
+# macOS / Linux: Homebrew Cask. `tl` 별칭은 두 번째 binary stanza(target:)로
+# HOMEBREW_PREFIX/bin 에 직접 링크한다. postflight + staged_path 의 ln_sf 는
+# bin 으로 링크되지 않아 PATH 에 잡히지 않으므로 쓰지 않는다.
 homebrew_casks:
   - name: trello-cli
     binaries:
@@ -60,12 +62,8 @@ homebrew_casks:
       branch: main
     homepage: "https://github.com/Broco98/trello-cli"
     description: "AI-agent-first CLI for Trello, modeled on gh"
-    hooks:
-      post:
-        install: |
-          if File.exist?("#{staged_path}/trello")
-            FileUtils.ln_sf "#{staged_path}/trello", "#{staged_path}/tl"
-          end
+    custom_block: |
+      binary "trello", target: "tl"
 
 # Windows: Scoop bucket. `shortcuts`로 tl 별칭 제공.
 scoops:
