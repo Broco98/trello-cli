@@ -33,5 +33,6 @@ func NewRootCmd(version string) *cobra.Command {
 	pf.BoolVar(&flagNoColor, "no-color", false, "disable color output")
 	root.AddCommand(newBoardCmd())
 	root.AddCommand(newListCmd())
+	root.AddCommand(newCardCmd())
 	return root
 }
