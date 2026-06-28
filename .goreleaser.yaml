@@ -1,0 +1,81 @@
+version: 2
+
+project_name: trello-cli
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: trello
+    main: ./cmd/trello
+    binary: trello
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: trello
+    ids:
+      - trello
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+# macOS / Linux: Homebrew Cask. `tl` 별칭은 post-install hook으로 symlink 생성.
+homebrew_casks:
+  - name: trello-cli
+    binaries:
+      - trello
+    repository:
+      owner: Broco98
+      name: homebrew-tap
+      branch: main
+    homepage: "https://github.com/Broco98/trello-cli"
+    description: "AI-agent-first CLI for Trello, modeled on gh"
+    hooks:
+      post:
+        install: |
+          if File.exist?("#{staged_path}/trello")
+            FileUtils.ln_sf "#{staged_path}/trello", "#{staged_path}/tl"
+          end
+
+# Windows: Scoop bucket. `shortcuts`로 tl 별칭 제공.
+scoops:
+  - name: trello-cli
+    repository:
+      owner: Broco98
+      name: scoop-bucket
+      branch: main
+    homepage: "https://github.com/Broco98/trello-cli"
+    description: "AI-agent-first CLI for Trello, modeled on gh"
+    license: MIT
+    shortcuts:
+      - ["trello.exe", "tl"]
