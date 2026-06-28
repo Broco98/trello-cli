@@ -282,6 +282,31 @@ With `--json`, errors are emitted as a structured envelope on stderr:
 {"error":{"code":4,"message":"card \"roadmap\" not found"}}
 ```
 
+## Roadmap (not yet implemented)
+
+These are intentionally left out for now (YAGNI) to keep the surface small. They
+are recorded here so the boundary is explicit, not forgotten — each can be added
+later without reworking what exists.
+
+**Skills feature (deliberately deferred):**
+- `trello skill remove` / `trello skill upgrade` — for now you can re-install with
+  `--force`; lifecycle management beyond that is out of scope.
+- Remote skill registry / installing third-party skills — only the skills embedded
+  in the binary are installable today.
+
+**Trello surface (deferred from the MVP):**
+- Checklists, member assignment, attachments.
+- Global search across boards.
+- A natural-language wrapper (e.g. `trello "add a card for the launch"`).
+
+**Output / cosmetics:**
+- ANSI terminal color. The `--no-color` flag and the `NO_COLOR` / `TERM=dumb` /
+  non-TTY rules are already honored; color itself is not emitted yet. The current
+  TTY cosmetic is JSON pretty-print on a terminal vs compact when piped.
+
+The command tree and client are structured so each of these adds as a new
+noun/verb/method without refactoring existing packages.
+
 ## Development
 
 ```bash
