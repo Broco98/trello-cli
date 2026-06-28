@@ -15,6 +15,7 @@ trello card list --board "Roadmap" --json --jq '.[] | select(.due != null) | .na
 - [Quick start](#quick-start)
 - [Authentication](#authentication)
 - [Usage](#usage) — examples for every command
+- [Skills](#skills) — bundle a Claude skill into your agent
 - [Command reference](#command-reference)
 - [Output model](#output-model) (`--json` / `--fields` / `--jq`)
 - [Driving from an AI agent or script](#driving-from-an-ai-agent-or-script)
@@ -30,6 +31,15 @@ go install github.com/Broco98/trello-cli/cmd/trello@latest
 
 This installs a `trello` binary into your `$GOBIN` (or `$GOPATH/bin`). Make sure
 that directory is on your `PATH`. Requires Go 1.22+.
+
+To also get the short `tl` command (identical to `trello` — same commands, same
+flags, same behavior), install the second entrypoint:
+
+```bash
+go install github.com/Broco98/trello-cli/cmd/tl@latest
+```
+
+Anywhere this README writes `trello`, you can type `tl` instead.
 
 Or build from a checkout:
 
@@ -177,6 +187,39 @@ trello auth status                                       # who am I, which sourc
 trello auth logout                                       # forget credentials
 ```
 
+## Skills
+
+trello-cli bundles one or more **Claude skills** directly into the binary. A
+skill is a folder (`SKILL.md` plus any `references/`) that teaches an AI agent
+how to drive trello-cli — its commands, flags, output model, and exit codes — so
+the agent can manage your Trello boards on your behalf. These commands are fully
+**offline**: they read the embedded files and never touch the network or your
+credentials.
+
+```bash
+trello skill list                 # show the bundled skills (NAME / DESCRIPTION)
+trello skill list --json          # same data as JSON, for scripting
+```
+
+Install copies a skill's tree into your Claude skills directory:
+
+```bash
+trello skill install              # install every bundled skill
+trello skill install trello-cli   # install one skill by name
+```
+
+| Flag | Effect |
+| --- | --- |
+| _(default)_ | install into `~/.claude/skills/` |
+| `--project` | install into `./.claude/skills/` (this project only) |
+| `--dir <path>` | install into `<path>/` instead of the default |
+| `--force` | overwrite a skill that is already installed |
+
+`--dir` and `--project` are mutually exclusive. Each installed path is confirmed
+on stderr (`installed <name> -> <path>`); with `--json` the installed paths are
+emitted on stdout. Re-installing an existing skill fails (exit code 1) unless you
+pass `--force`; an unknown skill name exits with code 4.
+
 ## Command reference
 
 | Command | Verb | Description |
@@ -196,6 +239,8 @@ trello auth logout                                       # forget credentials
 | | `comment <card>` | Add a comment (`--message` required, `--board`) |
 | | `label <card>` | Add or remove a label (`--add` xor `--remove`, `--board`) |
 | | `close <card>` | Archive (close) a card (`--board`) |
+| `skill` | `list` | List the bundled Claude skills (`--json`) |
+| | `install [name...]` | Install bundled skills (`--project`, `--dir`, `--force`; default `~/.claude/skills/`) |
 
 The default board (set via `board set-default`) is used whenever `--board` is not
 given. Configuration is stored at `$XDG_CONFIG_HOME/trello-cli/config.yml`.
